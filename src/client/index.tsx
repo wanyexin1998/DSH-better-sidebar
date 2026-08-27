@@ -24,6 +24,7 @@ import { registerSettingsNavIcon } from './settings-nav-icon.ts'
 import { loadExternalDisable, loadPrefs } from './prefs.ts'
 import { SideCardSection } from './SideCardSection.tsx'
 import { createPaneCapability } from './pane-mount.tsx'
+import { attachWorkbenchActions } from './workbench-actions.ts'
 import { api } from './api.ts'
 import { LOCALE_NS, attachLocale, attachBetterLocale, t, zh, en,
   ja, de, fr, pt, ko, ar, hi, id, tr, vi, th, ru, it, nl, sv, pl,
@@ -127,6 +128,14 @@ export function apply(ctx: Context): void {
   service.panes = paneCapability
   ctx.provide('betterSidebar', service)
   ctx.effect(() => () => { paneCapability.dispose() }, 'dsh-better-sidebar: Pane mounts')
+  // W4 (dsh-workbench): optionally register the panel/bottom-panel toggles
+  // as Workbench shortcut-bindable actions. Fail-soft — see
+  // workbench-actions.ts's own header for the full contract. Called
+  // directly (not wrapped in ctx.effect): ctx.inject's own child fork is
+  // already scoped to this ctx, exactly like dsh-workbench-panel-compat's
+  // identical `ctx.inject(['betterSidebar'], ...)` call for its optional
+  // dependency in the other direction.
+  attachWorkbenchActions(ctx, sidebarStore)
   // Terminal tab titles use the host's effective shell name (e.g. bash/zsh)
   // instead of "Terminal 1". Start with a safe fallback and replace it as
   // soon as the host shell info resolves. Tabs created before the response
